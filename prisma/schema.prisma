@@ -1,0 +1,63 @@
+// ============================================================
+//  Zero-Trust Financial Telemetry System — Prisma Schema
+//  Database: SQLite (local dev)
+//  Strategy: The backend is BLIND to plaintext financial data.
+//             Sensitive fields are E2EE on the client side.
+//             This schema accommodates both encrypted telemetry
+//             payloads and optional manual plaintext entries.
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// NOTE (Prisma v7): The database URL is configured in prisma.config.ts,
+// not here. The `datasource` block only declares the provider.
+datasource db {
+  provider = "sqlite"
+}
+
+// ------------------------------------------------------------
+//  Transaction
+//  Supports two distinct data-entry paradigms:
+//
+//  1. Automated E2EE Telemetry  — isEncrypted=true
+//     Client encrypts the payload with AES-256-GCM before
+//     transmission. The server stores the ciphertext opaquely.
+//     Fields: encryptedData, iv, authTag
+//
+//  2. Manual Plaintext Input    — isEncrypted=false
+//     Direct user entry for quick, unencrypted transactions.
+//     Fields: amount, merchant, category, notes
+//
+//  The two paradigms are mutually exclusive at the application
+//  layer; the schema allows both to coexist gracefully so that
+//  mixed datasets can be persisted without schema conflicts.
+// ------------------------------------------------------------
+model Transaction {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // ── Encryption flag ─────────────────────────────────────
+  // Signals which paradigm this record belongs to.
+  // Defaults to true — encrypted mode is the safe default.
+  isEncrypted Boolean @default(true)
+
+  // ── Paradigm 1: Automated E2EE Telemetry ────────────────
+  // AES-256-GCM encrypted blob of the full transaction object.
+  // encryptedData : base64-encoded ciphertext
+  // iv            : base64-encoded Initialisation Vector (12 B)
+  // authTag       : base64-encoded GCM authentication tag (16 B)
+  encryptedData String?
+  iv            String?
+  authTag       String?
+
+  // ── Paradigm 2: Manual Plaintext Input ──────────────────
+  // All plaintext fields are optional so that encrypted records
+  // can exist in the same table without null-constraint errors.
+  amount   Float?
+  merchant String?
+  category String?
+  notes    String?
+}

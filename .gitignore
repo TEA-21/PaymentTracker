@@ -1,0 +1,101 @@
+# ============================================================
+#  PaymentTracker — Monorepo .gitignore
+#  Covers: Node.js / TypeScript backend, Flutter mobile & desktop
+# ============================================================
+
+# ── Environment & Secrets ────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ── Node.js / Backend ────────────────────────────────────────
+node_modules/
+dist/
+build/
+.npm
+*.tgz
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnp
+.pnp.js
+
+# ── Database ─────────────────────────────────────────────────
+# SQLite dev database — never commit real data
+*.db
+*.sqlite
+*.sqlite3
+
+# Prisma generated client
+/generated/
+prisma/generated/
+
+# ── TypeScript ───────────────────────────────────────────────
+*.js.map
+*.d.ts.map
+tsconfig.tsbuildinfo
+
+# ── Flutter (shared) ─────────────────────────────────────────
+# Dart/Flutter tool cache
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+
+# Flutter build output
+**/build/
+**/*.iml
+
+# Pub cache
+.pub-cache/
+.pub/
+
+# IntelliJ / Android Studio
+.idea/
+*.ipr
+*.iws
+*.iml
+
+# ── Flutter Android ──────────────────────────────────────────
+payment_tracker_app/android/.gradle/
+payment_tracker_app/android/app/debug/
+payment_tracker_app/android/app/profile/
+payment_tracker_app/android/app/release/
+payment_tracker_app/android/captures/
+payment_tracker_app/android/gradlew
+payment_tracker_app/android/gradlew.bat
+payment_tracker_app/android/local.properties
+payment_tracker_app/android/key.properties
+payment_tracker_app/android/**/*.keystore
+payment_tracker_app/android/**/*.jks
+
+# ── Flutter Desktop (Windows / Linux / macOS) ────────────────
+payment_tracker_desktop/windows/flutter/generated_plugin_registrant.cc
+payment_tracker_desktop/windows/flutter/generated_plugin_registrant.h
+payment_tracker_desktop/windows/flutter/generated_plugins.cmake
+payment_tracker_desktop/linux/flutter/generated_plugin_registrant.cc
+payment_tracker_desktop/linux/flutter/generated_plugin_registrant.h
+payment_tracker_desktop/linux/flutter/generated_plugins.cmake
+payment_tracker_desktop/macos/Flutter/GeneratedPluginRegistrant.swift
+
+# ── OS artifacts ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ── Editor configs ───────────────────────────────────────────
+.vscode/settings.json
+.vscode/launch.json
+.vscode/*.code-snippets
+*.swp
+*.swo
+*~
+
+# ── Logs & Debug ─────────────────────────────────────────────
+logs/
+*.log
+crash_reports/

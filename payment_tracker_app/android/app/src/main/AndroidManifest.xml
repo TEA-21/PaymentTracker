@@ -1,0 +1,110 @@
+<!--
+  Zero-Trust Financial Telemetry System — Android Manifest
+  =========================================================
+  SMS Permissions:
+    RECEIVE_SMS  — Wakes the SMSReceiver BroadcastReceiver when an
+                   SMS arrives, even with the app not running.
+    READ_SMS     — Allows querying the SMS inbox (needed by the
+                   telephony package for initial inbox sync).
+
+  Background Service:
+    FOREGROUND_SERVICE + FOREGROUND_SERVICE_DATA_SYNC — Required
+    for the FlutterBackgroundService to run persistently as a
+    foreground service on Android 14+.
+    RECEIVE_BOOT_COMPLETED — Re-registers the service after reboot.
+    INTERNET — For POSTing encrypted envelopes to the backend.
+
+  SMSReceiver BroadcastReceiver:
+    Registered with android:exported="true" and the SMS_RECEIVED
+    action so Android can wake it even when the process is killed.
+
+  Cleartext traffic (android:usesCleartextTraffic="true"):
+    Android 9+ blocks plain http:// requests by default.  During
+    development / local testing the backend runs on a LAN address
+    (e.g. http://192.168.x.x:3000).  This flag lifts the block for
+    the entire app.  Remove it and replace with a network security
+    config (res/xml/network_security_config.xml) before shipping
+    to production.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ══ Permissions ══════════════════════════════════════════ -->
+
+    <!-- SMS interception -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+
+    <!-- Background service persistence -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <!-- Re-register background service after device reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Telemetry upload to backend -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Wake lock used by FlutterBackgroundService -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Camera — required by mobile_scanner for QR code scanning -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- Android 13+ (API 33+) — must be declared for the foreground-service
+         notification to post; Android 14 kills the service without this. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- ══ Application ══════════════════════════════════════════ -->
+    <application
+        android:label="PaymentTracker"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
+        <service
+            android:name="id.flutter.flutter_background_service.BackgroundService"
+            android:exported="true"
+            android:foregroundServiceType="dataSync"
+            tools:replace="android:exported" />
+
+        <!-- ── Main Activity ─────────────────────────────────── -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- ── Background Service ────────────────────────────────
+             Declared by flutter_background_service.
+             android:foregroundServiceType requires FOREGROUND_SERVICE
+             permission (granted above).
+        ─────────────────────────────────────────────────────────── -->
+
+        <!-- Flutter embedding version — do not delete -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+
+    <!-- ══ Activity visibility queries ═════════════════════════ -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+
+</manifest>
